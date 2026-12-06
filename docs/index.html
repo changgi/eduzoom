@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduZoom v3.1 — 강의·발표용 화면 확대·주석 오버레이</title>
+<meta name="description" content="파워포인트 슬라이드쇼·PDF 전체화면·브라우저 F11 위에서도 단축키가 살아 있는 Windows 화면 확대·주석 오버레이. PyQt6 단일 파일 1,323줄, 27종 단축키.">
+<meta name="author" content="송창기">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EduZoom v3.1 — 강의·발표용 화면 확대·주석 오버레이">
+<meta property="og:description" content="파워포인트 슬라이드쇼·PDF 전체화면·브라우저 F11 위에서도 단축키가 살아 있는 Windows 화면 확대·주석 오버레이. PyQt6 단일 파일 1,323줄, 27종 단축키.">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#08090c">
+<link rel="icon" href="data:image/svg+xml,data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%2331c48d%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-family=%27monospace%27 font-size=%2730%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%230a0b0f%27%3EE%3C/text%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#08090c; --bg2:#0d0f14; --fg:#eef1f6; --muted:#9aa3b2; --line:rgba(255,255,255,.09);
+  --card:rgba(255,255,255,.035); --card2:rgba(255,255,255,.06);
+  --accent:#8b7bff; --accent2:#55d6c2;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,"JetBrains Mono","Cascadia Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  --r:20px;
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.65;
+  -webkit-font-smoothing:antialiased;word-break:keep-all;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(60vw 55vh at 12% -8%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 62%),
+    radial-gradient(50vw 50vh at 88% 4%, color-mix(in srgb, var(--accent2) 16%, transparent), transparent 60%),
+    radial-gradient(70vw 60vh at 50% 108%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%),
+    linear-gradient(180deg,#08090c 0%,#0a0c11 60%,#08090c 100%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(circle at 50% 0%,#000 30%,transparent 78%)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px) saturate(140%);
+  background:rgba(8,9,12,.62);border-bottom:1px solid var(--line)}
+.top .in{display:flex;align-items:center;justify-content:space-between;height:62px;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:14.5px}
+.brand .mk{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);
+  font-size:12px;font-weight:700;color:#0b0c10;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.brand small{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.nav{display:flex;align-items:center;gap:4px;font-size:13.5px}
+.nav a{padding:8px 12px;border-radius:10px;color:var(--muted);transition:.18s}
+.nav a:hover{color:var(--fg);background:var(--card2)}
+.nav a.gh{color:var(--fg);border:1px solid var(--line);background:var(--card);font-weight:600}
+.nav a.gh:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+@media(max-width:760px){.nav a:not(.gh){display:none}}
+/* ---------- hero ---------- */
+.hero{padding:92px 0 40px;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent2);box-shadow:0 0 12px var(--accent2)}
+h1{font-size:clamp(38px,6.4vw,74px);line-height:1.03;letter-spacing:-.045em;margin:26px 0 0;font-weight:800}
+h1 .grad{background:linear-gradient(100deg,var(--accent) 5%,var(--accent2) 92%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+h1 em{font-style:normal;color:var(--muted);font-weight:700}
+.lede{font-size:clamp(15.5px,1.65vw,19px);color:#c3cad6;max-width:62ch;margin:22px 0 0;line-height:1.72}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:34px 0 0}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:12px;font-weight:650;font-size:14.5px;
+  border:1px solid var(--line);background:var(--card);transition:.2s;letter-spacing:-.01em}
+.btn:hover{transform:translateY(-1px);background:var(--card2);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.btn.primary{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent2) 65%,var(--accent)));
+  color:#0a0b0f;border:none;box-shadow:0 12px 34px -14px var(--accent)}
+.btn .ar{font-family:var(--mono);font-size:12px;opacity:.75}
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;margin:58px 0 0;
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--line)}
+.stat{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));padding:22px 22px 20px}
+.stat b{display:block;font-family:var(--mono);font-size:clamp(22px,2.4vw,30px);letter-spacing:-.03em;
+  font-weight:700;background:linear-gradient(160deg,#fff,#b9c3d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{display:block;margin-top:6px;font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+/* ---------- sections ---------- */
+section{padding:82px 0 0}
+.shead{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:34px}
+.snum{font-family:var(--mono);font-size:12px;color:var(--accent2);letter-spacing:.18em}
+h2{font-size:clamp(24px,2.9vw,34px);letter-spacing:-.035em;margin:0;font-weight:750;line-height:1.2}
+.shead p{margin:0;color:var(--muted);font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:26px 24px;background:var(--card);
+  transition:.22s;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;border-radius:var(--r);pointer-events:none;
+  background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 55%);opacity:0;transition:.25s}
+.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 38%,var(--line));background:var(--card2)}
+.card:hover::after{opacity:1}
+.card .ic{font-size:19px;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:16.5px;letter-spacing:-.02em;font-weight:700}
+.card p{margin:0;color:var(--muted);font-size:14px;line-height:1.68}
+.card .tag{display:inline-block;margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--accent2);
+  border:1px solid color-mix(in srgb,var(--accent2) 30%,transparent);border-radius:7px;padding:3px 8px}
+/* ---------- split / code ---------- */
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,.028);overflow:hidden}
+.panel .ph{display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.panel .ph b{color:var(--fg);font-weight:600;letter-spacing:.04em}
+.dots{display:flex;gap:5px;margin-right:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.14)}
+pre{margin:0;padding:20px 18px;overflow-x:auto;font-family:var(--mono);font-size:12.6px;line-height:1.75;color:#cfd7e3}
+pre .c{color:#6f7a8c}
+pre .k{color:var(--accent)}
+pre .s{color:var(--accent2)}
+table{width:100%;border-collapse:collapse;font-size:13.6px}
+th,td{text-align:left;padding:12px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tbody tr:last-child td{border-bottom:none}
+td:first-child{font-family:var(--mono);font-size:12.5px;color:var(--accent2);white-space:nowrap}
+td b{font-weight:650}
+tbody tr:hover{background:rgba(255,255,255,.028)}
+/* ---------- gallery ---------- */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.gal a{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0b0d12;transition:.2s;display:block}
+.gal a:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.gal img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
+/* ---------- note ---------- */
+.note{margin:76px 0 0;border:1px solid var(--line);border-radius:var(--r);padding:26px 28px;
+  background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.015));display:grid;
+  grid-template-columns:auto 1fr;gap:20px;align-items:start}
+.note .shield{font-size:20px;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--accent2) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent2) 28%,transparent)}
+.note h3{margin:0 0 6px;font-size:15.5px;letter-spacing:-.02em}
+.note p{margin:0;color:var(--muted);font-size:13.8px;line-height:1.7}
+.note code{font-family:var(--mono);font-size:12.6px;color:var(--accent2)}
+/* ---------- footer ---------- */
+footer{margin:96px 0 0;border-top:1px solid var(--line);padding:38px 0 52px}
+.fin{display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.fin a:hover{color:var(--fg)}
+.fin .nx{display:flex;gap:18px;font-family:var(--mono);font-size:12px}
+.fin .nx a{color:var(--muted)}
+.reveal{opacity:0;transform:translateY(14px);animation:up .7s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.d1{animation-delay:.06s}.d2{animation-delay:.13s}.d3{animation-delay:.2s}.d4{animation-delay:.28s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+:root{--accent:#31c48d;--accent2:#63e6ff}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap in">
+  <a class="brand" href="https://changgi.archives.ai.kr"><span class="mk">E</span>송창기 <small>Archive</small></a>
+  <nav class="nav">
+    <a href="#features">기능</a><a href="#stack">구조</a><a href="#start">실행</a>
+    <a class="gh" href="https://github.com/changgi/eduzoom">GitHub ↗</a>
+  </nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow reveal"><i></i>Claude 웹세션 아카이브 · 강의 도구 · 2026-12-06</span>
+    <h1 class="reveal d1">강의 중 화면 어디든,<br><span class="grad">확대하고 그린다</span>.</h1>
+    <p class="lede reveal d2">EduZoom은 강의·발표 중 쓰는 Windows 오버레이입니다. 확대(Zoom)·그리기·형광펜·프리즈·렌즈·캡처를 단축키 하나로 꺼내 씁니다. 전체화면 앱에서는 Qt 단축키가 죽기 때문에 Windows 저수준 키보드 훅을 &lt;b&gt;보조 수단으로만&lt;/b&gt; 붙여, 어떤 프로그램을 띄워도 키가 살아 있게 했습니다.</p>
+    <div class="actions reveal d3"><a class="btn primary" href="https://github.com/changgi/eduzoom">GitHub 저장소<span class="ar">↗</span></a><a class="btn " href="#start">단축키 27종 보기<span class="ar">↗</span></a></div>
+    <div class="stats reveal d4"><div class="stat"><b>27</b><span>단축키</span></div><div class="stat"><b>1,323</b><span>줄 (단일 파일)</span></div><div class="stat"><b>10×</b><span>최대 확대</span></div><div class="stat"><b>Windows</b><span>10 / 11</span></div></div>
+  </section>
+
+  <section id="features">
+    <div class="shead"><span class="snum">01 / FEATURES</span><h2>라이브 강의에 필요한 것만</h2><p>녹화 후편집을 기다리지 않는 도구</p></div>
+    <div class="grid">      <article class="card"><div class="ic">🔍</div><h3>커서 확대</h3><p>Z·X로 커서 위치를 최대 10배까지. 스텝 0.3, 화면 이동 없이 그 자리에서.</p><span class="tag">Z / X</span></article>
+      <article class="card"><div class="ic">✏️</div><h3>그리기·형광펜</h3><p>펜·화살표·사각형·타원·직선·텍스트·번호 8종, 색 5종, 굵기 1~40px.</p><span class="tag">1~8 · R B W Y O</span></article>
+      <article class="card"><div class="ic">🔦</div><h3>렌즈·프리즈</h3><p>스포트라이트 렌즈로 시선을 모으고, 프리즈로 화면을 멈춘 뒤 그 위에 주석.</p><span class="tag">G / F</span></article>
+      <article class="card"><div class="ic">📸</div><h3>즉시 캡처</h3><p>I 두 번 = 전체 화면, K 두 번 = 활성 창. Pictures 폴더에 바로 저장.</p><span class="tag">더블탭</span></article>
+      <article class="card"><div class="ic">🎛️</div><h3>3가지 프리셋</h3><p>Lecture·Coding·Presentation — 상황별 기본값을 한 키로 전환.</p><span class="tag">L / C / P</span></article>
+      <article class="card"><div class="ic">🧵</div><h3>전역 훅 설계</h3><p>전체화면에서만 훅이 실질 동작, 모든 키는 CallNextHookEx로 원래 앱에 그대로 전달.</p><span class="tag">설계 노트</span></article></div>
+  </section>
+
+  <section id="stack">
+    <div class="shead"><span class="snum">02 / STRUCTURE</span><h2>구조와 규모</h2></div>
+    <div class="split">
+      <div class="panel">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>eduzoom/</b></div>
+        <pre>eduzoom/
+├── eduzoom.py        # 1,323줄 · PyQt6 단일 파일
+├── requirements.txt  # PyQt6
+└── README.md         # 단축키 표 · 설계 노트
+
+<span class="c"># 구조</span>
+OverlayWindow   화면 전체 투명 레이어 (마우스만 받음)
+FloatingPanel   단축키를 등록하는 항상 보이는 패널
+GlobalHook      WH_KEYBOARD_LL 보조 훅
+  └ QTimer.singleShot(0, fn)  # Qt 메인 스레드로 전달</pre>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>단축키 (일부)</b></div>
+        <table><thead><tr><th>키</th><th>동작</th></tr></thead><tbody><tr><td>D</td><td>그리기 토글 (더블탭 = 전체 지우기)</td></tr><tr><td>Z / X</td><td>커서 위치 확대 / 축소</td></tr><tr><td>H / U</td><td>형광펜 / 마커 토글</td></tr><tr><td>G</td><td>렌즈 토글</td></tr><tr><td>F</td><td>프리즈 (더블탭 = 스크린샷)</td></tr><tr><td>I ×2 / K ×2</td><td>전체 화면 / 활성 창 캡처</td></tr><tr><td>PgUp / PgDn</td><td>주석 페이지 이동</td></tr><tr><td>Esc</td><td>단계적 해제</td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="shead"><span class="snum">03 / GET STARTED</span><h2>설치 3줄</h2><p>Windows 10/11 · Python 3.10+</p></div>
+    <div class="split">
+      <div class="panel">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>terminal</b></div>
+        <pre><span class="k">$</span> python -m venv .venv
+<span class="k">$</span> .venv\Scripts\activate
+<span class="k">$</span> pip install PyQt6
+<span class="k">$</span> python eduzoom.py
+
+<span class="c"># 실행하면 우측에 플로팅 패널 + 트레이 상주</span>
+<span class="c"># 설정: %USERPROFILE%\.eduzoom\settings.json</span></pre>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>설계 노트</b></div>
+        <table><thead><tr><th>함정</th><th>해결</th></tr></thead><tbody><tr><td>패널을 hide()하면 단축키가 죽음</td><td>move(-9999,-9999)로 화면 밖 이동</td></tr><tr><td>전체화면 앱에서 Qt 단축키 먹통</td><td>WH_KEYBOARD_LL 보조 훅 추가</td></tr><tr><td>훅 콜백이 다른 스레드</td><td>QTimer.singleShot(0, fn)로 메인 스레드 전달</td></tr><tr><td>더블탭과 단일 키 충돌</td><td>350ms 타이머로 판정</td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+
+
+  <div class="note">
+    <div class="shield">🔒</div>
+    <div>
+      <h3>공개 전 점검</h3>
+      <p>실행 파일에 API 키나 개인정보는 없습니다. 설정은 사용자 PC의 <code>%USERPROFILE%\.eduzoom\settings.json</code>에만 저장됩니다. MIT 라이선스(원저자 표기 <code>chgsong</code>), <b>public</b> 저장소입니다.</p>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap fin">
+  <div>© 2026 송창기 · 국가기록원 공업연구사 · 기록관리 × AI</div>
+  <div class="nx">
+    <a href="https://changgi.archives.ai.kr">포트폴리오</a>
+    <a href="https://github.com/changgi/eduzoom">저장소</a>
+    <a href="https://github.com/changgi/eduzoom/blob/main/README.md">README</a>
+    <a href="https://github.com/changgi">GitHub</a>
+  </div>
+</div></footer>
+</body>
+</html>
