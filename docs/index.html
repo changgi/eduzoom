@@ -78,6 +78,8 @@ h1 .grad{background:linear-gradient(100deg,var(--accent) 4%,var(--accent2) 94%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
 h1 em{font-style:normal;color:var(--muted);font-weight:700}
 .lede{font-size:clamp(17px,1.5vw,19.5px);color:#ccd4e0;max-width:60ch;margin:20px 0 0;line-height:1.72}
+.lede b,.lede strong{color:var(--fg);font-weight:700}
+.lede code{font-family:var(--mono);font-size:.9em;color:#e2e8f2;background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 22px;
   border-radius:12px;font-weight:650;font-size:15px;letter-spacing:-.01em;border:1px solid var(--line2);background:var(--card);
@@ -219,7 +221,7 @@ footer{margin:96px 0 0;border-top:1px solid var(--line);
   <section class="hero">
     <span class="eyebrow reveal"><i></i>Claude 웹세션 아카이브 · 강의 도구 · 2026-12-06</span>
     <h1 class="reveal d1">강의 중 화면 어디든,<br><span class="grad">확대하고 그린다</span>.</h1>
-    <p class="lede reveal d2">EduZoom은 강의·발표 중 쓰는 Windows 오버레이입니다. 확대(Zoom)·그리기·형광펜·프리즈·렌즈·캡처를 단축키 하나로 꺼내 씁니다. 전체화면 앱에서는 Qt 단축키가 죽기 때문에 Windows 저수준 키보드 훅을 &lt;b&gt;보조 수단으로만&lt;/b&gt; 붙여, 어떤 프로그램을 띄워도 키가 살아 있게 했습니다.</p>
+    <p class="lede reveal d2">EduZoom은 강의·발표 중 쓰는 Windows 오버레이입니다. 확대(Zoom)·그리기·형광펜·프리즈·렌즈·캡처를 단축키 하나로 꺼내 씁니다. 전체화면 앱에서는 Qt 단축키가 죽기 때문에 Windows 저수준 키보드 훅을 <b>보조 수단으로만</b> 붙여, 어떤 프로그램을 띄워도 키가 살아 있게 했습니다.</p>
     <div class="actions reveal d3"><a class="btn primary" href="https://github.com/changgi/eduzoom">GitHub 저장소<span class="ar">↗</span></a><a class="btn " href="#start">단축키 27종 보기<span class="ar">↗</span></a></div>
     <div class="stats reveal d4"><div class="stat"><b>27</b><span>단축키</span></div><div class="stat"><b>1,323</b><span>줄 (단일 파일)</span></div><div class="stat"><b>10×</b><span>최대 확대</span></div><div class="stat"><b>Windows</b><span>10 / 11</span></div></div>
   </section>
