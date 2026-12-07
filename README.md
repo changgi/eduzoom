@@ -15,7 +15,7 @@ Windows 데스크톱 오버레이 도구입니다. 파워포인트 슬라이드�
 ## 출처 (세션)
 
 - **Claude 웹세션**: 「강의 녹화 후편집 줌 작업 자동화」 (`/chat/8758c761-705a-4077-9173-fa99b45399e3`, 2026-02-22~24, 32개 메시지)
-- **추출 원본**: 세션 아티팩트 `eduzoom.py` (최종 v3.1, 63KB) — 2026-12-06 내려받아 그대로 레포화
+- **추출 원본**: 세션 아티팩트 `eduzoom.py` (세션 최종본 v3.1, 63KB) — 2026-12-06 내려받아 레포화한 뒤 v3.1.1로 보강(한글·OneDrive 경로·UTF-8 설정)
 - 세션에서 밟은 함정과 해결(README 하단 "설계 노트"에 그대로 기록):
   1. `QShortcut(ApplicationShortcut)`은 위젯이 `hide()`되면 죽는다 → 패널을 숨기지 않고 화면 밖으로 이동
   2. 전체화면 앱에서는 Qt 단축키가 먹통 → `SetWindowsHookExW(WH_KEYBOARD_LL)` 전역 훅을 **보조 수단으로만** 추가(기존 코드 유지)
@@ -53,7 +53,7 @@ python eduzoom.py
 
 ---
 
-## 단축키 (v3.1 등록분)
+## 단축키 (v3.1.1)
 
 | 키 | 동작 | 비고 |
 |---|---|---|
@@ -104,7 +104,7 @@ python tests/test_runtime.py   :: Windows + PyQt6 — 설정 왕복·손상 복�
 
 - `test_source.py`는 앱을 임포트하지 않고 소스를 읽어 검사합니다: 버전 일치, `open()`의 `encoding=` 누락, 맨 `except:`, 캡처 경로 단일화, 문서가 말하는 줄 수와 실제 줄 수.
 - `test_runtime.py`는 **한글·공백이 들어간 사용자 경로**에서 설정을 저장·복원하고, 깨진 설정을 `.bak`으로 보관하는지, 캡처가 실제 PNG로 떨어지는지 확인합니다.
-- CI 정의는 `ci/github-actions-ci.yml`에 있습니다. 저장소에 `.github/workflows/ci.yml`로 옮기면 GitHub Actions가 `test_source.py`(ubuntu/windows × 3.10/3.12)와 `test_runtime.py`(windows + PyQt6)를 돌립니다. 지금은 토큰에 워크플로 작성 권한이 없어 루트에 두지 못했습니다.
+- CI는 `.github/workflows/ci.yml`에서 push·PR마다 실행됩니다 — `static`(ubuntu/windows × Python 3.10·3.12, 컴파일 + `test_source.py`)과 `runtime`(windows + PyQt6, 임포트 스모크 + `test_runtime.py`). Windows 콘솔 인코딩은 `PYTHONIOENCODING=utf-8`·`PYTHONUTF8=1`로 고정했습니다. 2026-12-07 최신 커밋 기준 두 잡 모두 초록입니다.
 
 ## 강의 활용
 
