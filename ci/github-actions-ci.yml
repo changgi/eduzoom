@@ -1,5 +1,10 @@
 name: CI
 
+# Windows 기본 콘솔 인코딩(cp1252)에서 '═'·'✓'·한글 출력이 UnicodeEncodeError로 죽지 않게 한다.
+env:
+  PYTHONIOENCODING: utf-8
+  PYTHONUTF8: "1"
+
 on:
   push:
     branches: [ main ]
