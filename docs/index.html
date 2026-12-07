@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EduZoom v3.1 — 강의·발표용 화면 확대·주석 오버레이</title>
-<meta name="description" content="파워포인트 슬라이드쇼·PDF 전체화면·브라우저 F11 위에서도 단축키가 살아 있는 Windows 화면 확대·주석 오버레이. PyQt6 단일 파일 1,323줄, 27종 단축키.">
+<meta name="description" content="파워포인트 슬라이드쇼·PDF 전체화면·브라우저 F11 위에서도 단축키가 살아 있는 Windows 화면 확대·주석 오버레이. PyQt6 단일 파일 1,356줄, 27종 단축키.">
 <meta name="author" content="송창기">
 <meta property="og:type" content="website">
 <meta property="og:title" content="EduZoom v3.1 — 강의·발표용 화면 확대·주석 오버레이">
-<meta property="og:description" content="파워포인트 슬라이드쇼·PDF 전체화면·브라우저 F11 위에서도 단축키가 살아 있는 Windows 화면 확대·주석 오버레이. PyQt6 단일 파일 1,323줄, 27종 단축키.">
+<meta property="og:description" content="파워포인트 슬라이드쇼·PDF 전체화면·브라우저 F11 위에서도 단축키가 살아 있는 Windows 화면 확대·주석 오버레이. PyQt6 단일 파일 1,356줄, 27종 단축키.">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#08090c">
@@ -225,7 +225,7 @@ footer{margin:96px 0 0;border-top:1px solid var(--line);
     <h1 class="reveal d1">강의 중 화면 어디든,<br><span class="grad">확대하고 그린다</span>.</h1>
     <p class="lede reveal d2">EduZoom은 강의·발표 중 쓰는 Windows 오버레이입니다. 확대(Zoom)·그리기·형광펜·프리즈·렌즈·캡처를 단축키 하나로 꺼내 씁니다. 전체화면 앱에서는 Qt 단축키가 죽기 때문에 Windows 저수준 키보드 훅을 <b>보조 수단으로만</b> 붙여, 어떤 프로그램을 띄워도 키가 살아 있게 했습니다.</p>
     <div class="actions reveal d3"><a class="btn primary" href="https://github.com/changgi/eduzoom">GitHub 저장소<span class="ar">↗</span></a><a class="btn " href="#start">단축키 27종 보기<span class="ar">↗</span></a></div>
-    <div class="stats reveal d4"><div class="stat"><b>27</b><span>단축키</span></div><div class="stat"><b>1,323</b><span>줄 (단일 파일)</span></div><div class="stat"><b>10×</b><span>최대 확대</span></div><div class="stat"><b>Windows</b><span>10 / 11</span></div></div>
+    <div class="stats reveal d4"><div class="stat"><b>27</b><span>단축키</span></div><div class="stat"><b>1,356</b><span>줄 (단일 파일)</span></div><div class="stat"><b>10×</b><span>최대 확대</span></div><div class="stat"><b>Windows</b><span>10 / 11</span></div></div>
   </section>
 
   <section id="features">
@@ -244,8 +244,10 @@ footer{margin:96px 0 0;border-top:1px solid var(--line);
       <div class="panel">
         <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>eduzoom/</b></div>
         <pre>eduzoom/
-├── eduzoom.py        # 1,323줄 · PyQt6 단일 파일
+├── eduzoom.py        # 1,356줄 · PyQt6 단일 파일
 ├── requirements.txt  # PyQt6
+├── run.bat / .ps1    # .venv 자동 생성 후 실행 (한글 경로 대응)
+├── tests/            # test_source.py · test_runtime.py
 └── README.md         # 단축키 표 · 설계 노트
 
 <span class="c"># 구조</span>
@@ -266,13 +268,18 @@ GlobalHook      WH_KEYBOARD_LL 보조 훅
     <div class="split">
       <div class="panel">
         <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>terminal</b></div>
-        <pre><span class="k">$</span> python -m venv .venv
+        <pre><span class="k">$</span> run.bat            <span class="c"># 처음 실행이면 .venv + PyQt6 자동 설치</span>
+<span class="k">$</span> .\run.ps1           <span class="c"># PowerShell — .\run.ps1 -Reinstall 로 재설치</span>
+
+<span class="c"># 직접 설치</span>
+<span class="k">$</span> python -m venv .venv
 <span class="k">$</span> .venv\Scripts\activate
-<span class="k">$</span> pip install PyQt6
+<span class="k">$</span> pip install -r requirements.txt
 <span class="k">$</span> python eduzoom.py
 
 <span class="c"># 실행하면 우측에 플로팅 패널 + 트레이 상주</span>
-<span class="c"># 설정: %USERPROFILE%\.eduzoom\settings.json</span></pre>
+<span class="c"># 설정: %USERPROFILE%\.eduzoom\settings.json (UTF-8 · 원자적 저장)</span>
+<span class="c"># 캡처: Windows가 알려 주는 실제 사진 폴더 (OneDrive·한글 사용자명 대응)</span></pre>
       </div>
       <div class="panel">
         <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>설계 노트</b></div>

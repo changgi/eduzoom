@@ -6,7 +6,7 @@ Author : chgsong  |  License: MIT
 v3.1 Fix: All keyboard shortcuts now work via QShortcut on Panel
 window. Overlay only handles mouse events when in draw/zoom mode.
 """
-import sys, math, json, time, threading, ctypes, ctypes.wintypes
+import sys, math, json, time, threading, datetime, ctypes, ctypes.wintypes
 from pathlib import Path
 from dataclasses import dataclass, field, asdict
 from typing import List, Optional
@@ -17,15 +17,39 @@ from PyQt6.QtWidgets import (
     QColorDialog, QLabel, QHBoxLayout, QVBoxLayout, QPushButton,
     QSlider, QFrame, QCheckBox, QTabWidget
 )
-from PyQt6.QtCore import Qt, QTimer, QPoint, QRect, pyqtSignal, QPointF, QRectF
+from PyQt6.QtCore import (
+    Qt, QTimer, QPoint, QRect, pyqtSignal, QPointF, QRectF, QStandardPaths
+)
 from PyQt6.QtGui import (
     QPainter, QColor, QCursor, QPixmap, QPen, QBrush, QFont, QIcon,
     QAction, QPainterPath, QRadialGradient, QLinearGradient,
     QConicalGradient, QKeySequence, QShortcut
 )
 
-APP_NAME="EduZoom"; APP_VERSION="3.1.0"; APP_AUTHOR="chgsong"
+if sys.platform != "win32":
+    raise SystemExit(
+        "EduZoom은 Windows 10/11 전용입니다 "
+        "(ctypes.wintypes · SetWindowsHookExW 사용). macOS/Linux에서는 실행되지 않습니다."
+    )
+
+APP_NAME="EduZoom"; APP_VERSION="3.1.1"; APP_AUTHOR="chgsong"
 CONFIG_DIR=Path.home()/".eduzoom"; CONFIG_FILE=CONFIG_DIR/"settings.json"
+
+
+def pictures_dir() -> Path:
+    """캡처 저장 폴더. Windows의 실제 '사진' 폴더를 따른다.
+
+    Path.home()/"Pictures" 로 고정하면 OneDrive로 리디렉션됐거나
+    사용자 이름이 한글인 PC에서 엉뚱한 곳에 저장될 수 있어
+    QStandardPaths가 돌려주는 시스템 경로를 우선 사용한다.
+    """
+    try:
+        p=QStandardPaths.writableLocation(
+            QStandardPaths.StandardLocation.PicturesLocation)
+        if p: return Path(p)
+    except Exception:
+        pass
+    return Path.home()/"Pictures"
 
 ZOOM_MIN=1.0; ZOOM_MAX=10.0; ZOOM_STEP=0.3
 HIGHLIGHT_RADIUS_DEFAULT=35
@@ -68,15 +92,27 @@ class Settings:
     click_fx:bool=True; draw_color:str="#FF3333"; draw_width:int=PEN_WIDTH_DEFAULT
     freeze_dim:int=40; preset:str="lecture"; panel_x:int=-1; panel_y:int=-1
     def save(self):
+        """UTF-8로 저장하되 임시 파일에 쓴 뒤 교체한다.
+
+        저장 도중 앱이 죽어도 기존 설정 파일이 반쯤 잘린 채 남지 않는다.
+        Windows 기본 인코딩(cp949)에 기대지 않도록 encoding을 명시한다.
+        """
         CONFIG_DIR.mkdir(parents=True,exist_ok=True)
-        with open(CONFIG_FILE,'w') as f: json.dump(asdict(self),f,indent=2)
+        tmp=CONFIG_FILE.with_name(CONFIG_FILE.name+".tmp")
+        with open(tmp,'w',encoding="utf-8") as f:
+            json.dump(asdict(self),f,indent=2,ensure_ascii=False)
+        tmp.replace(CONFIG_FILE)
     @classmethod
     def load(cls):
         if CONFIG_FILE.exists():
             try:
-                with open(CONFIG_FILE) as f: d=json.load(f)
+                with open(CONFIG_FILE,encoding="utf-8") as f: d=json.load(f)
                 return cls(**{k:v for k,v in d.items() if k in cls.__dataclass_fields__})
-            except: pass
+            except (OSError, ValueError, TypeError) as ex:
+                # 깨진 설정을 지우지 않고 .bak으로 남긴 뒤 기본값으로 시작
+                try: CONFIG_FILE.replace(CONFIG_FILE.with_name(CONFIG_FILE.name+".bak"))
+                except OSError: pass
+                print(f"  [settings] {CONFIG_FILE.name} 읽기 실패({ex}) — 기본값으로 시작 (.bak 보관)")
         return cls()
 
 PRESETS={
@@ -177,7 +213,7 @@ class Overlay(QWidget):
         try:
             mods=QApplication.queryKeyboardModifiers()
             cn=bool(mods&Qt.KeyboardModifier.ShiftModifier)
-        except: cn=False
+        except Exception: cn=False
         if cn!=self._ctrl:
             # Shift released → check double-tap for zoom reset
             if self._ctrl and not cn:
@@ -237,6 +273,24 @@ class Overlay(QWidget):
         self.zt=max(ZOOM_MIN,min(lv,self.s.zoom_max)); self.zoom_changed.emit(self.zt)
 
     # --- Freeze ---
+    def _save_capture(self, px, prefix: str, label: str):
+        """캡처 PNG를 사진 폴더에 저장하고 결과를 상태줄에 남긴다.
+
+        저장 실패(QPixmap.save가 False를 돌려주거나 권한이 없는 경우)를
+        조용히 삼키지 않고 상태줄에 보이게 한다.
+        """
+        try:
+            pics=pictures_dir(); pics.mkdir(parents=True,exist_ok=True)
+            ts=datetime.datetime.now().strftime("%Y%m%d%H%M%S")
+            fp=pics/f"{prefix}_{ts}.png"
+            if not px.save(str(fp),"PNG"):
+                raise OSError("PNG 저장 실패")
+            self.status.emit(f"{label}: {fp.name}")
+            return fp
+        except Exception as ex:
+            self.status.emit(f"{label} 실패: {ex}")
+            return None
+
     def do_freeze(self):
         if self.fz: self.fz=False; self.fpx=None
         else: self.fpx=self._cap(); self.fz=True
@@ -246,26 +300,18 @@ class Overlay(QWidget):
 
     def do_f_press(self):
         """F key: single=freeze, double-tap=screenshot to Pictures"""
-        import datetime
         now=time.time()
         if now-self._f_last_time<0.35:
             # Double tap → screenshot
             self._f_last_time=0.0
             px=self._cap()
-            if px:
-                pics=Path.home()/"Pictures"
-                pics.mkdir(parents=True,exist_ok=True)
-                ts=datetime.datetime.now().strftime("%Y%m%d%H%M%S")
-                fp=pics/f"eduzoom_{ts}.png"
-                px.save(str(fp),"PNG")
-                self.status.emit(f"Saved: {fp.name}")
+            if px: self._save_capture(px, "eduzoom", "Saved")
         else:
             self._f_last_time=now
             self.do_freeze()
 
     def do_i_press(self):
         """I key: double-tap = fullscreen capture to Pictures"""
-        import datetime
         now=time.time()
         if now-self._i_last_time<0.35:
             self._i_last_time=0.0
@@ -275,19 +321,12 @@ class Overlay(QWidget):
                 time.sleep(0.02)
                 px=scr.grabWindow(0)
                 self.setWindowOpacity(1.0)
-                if px:
-                    pics=Path.home()/"Pictures"
-                    pics.mkdir(parents=True,exist_ok=True)
-                    ts=datetime.datetime.now().strftime("%Y%m%d%H%M%S")
-                    fp=pics/f"eduzoom_full_{ts}.png"
-                    px.save(str(fp),"PNG")
-                    self.status.emit(f"Full capture: {fp.name}")
+                if px: self._save_capture(px, "eduzoom_full", "Full capture")
         else:
             self._i_last_time=now
 
     def do_k_press(self):
         """K key: double-tap = active window capture to Pictures"""
-        import datetime
         now=time.time()
         if now-self._k_last_time<0.35:
             self._k_last_time=0.0
@@ -306,13 +345,7 @@ class Overlay(QWidget):
                             time.sleep(0.02)
                             px=scr.grabWindow(0,x,y,w,h)
                             self.setWindowOpacity(1.0)
-                            if px:
-                                pics=Path.home()/"Pictures"
-                                pics.mkdir(parents=True,exist_ok=True)
-                                ts=datetime.datetime.now().strftime("%Y%m%d%H%M%S")
-                                fp=pics/f"eduzoom_win_{ts}.png"
-                                px.save(str(fp),"PNG")
-                                self.status.emit(f"Window capture: {fp.name}")
+                            if px and self._save_capture(px, "eduzoom_win", "Window capture"):
                                 return
                 self.setWindowOpacity(1.0)
                 self.status.emit("Capture failed")
@@ -1230,11 +1263,11 @@ class GlobalKeyHook:
             if ctrl and vk in self._ctrl_cbs:
                 fn = self._ctrl_cbs[vk]
                 try: QTimer.singleShot(0, fn)
-                except: pass
+                except Exception: pass
             elif not ctrl and vk in self._cbs:
                 fn = self._cbs[vk]
                 try: QTimer.singleShot(0, fn)
-                except: pass
+                except Exception: pass
         return user32.CallNextHookEx(self._hook, nCode, wParam, lParam)
 
 
