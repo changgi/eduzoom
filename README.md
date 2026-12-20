@@ -105,6 +105,7 @@ python tests/test_runtime.py   :: Windows + PyQt6 — 설정 왕복·손상 복�
 - `test_source.py`는 앱을 임포트하지 않고 소스를 읽어 검사합니다: 버전 일치, `open()`의 `encoding=` 누락, 맨 `except:`, 캡처 경로 단일화, 문서가 말하는 줄 수와 실제 줄 수.
 - `test_runtime.py`는 **한글·공백이 들어간 사용자 경로**에서 설정을 저장·복원하고, 깨진 설정을 `.bak`으로 보관하는지, 캡처가 실제 PNG로 떨어지는지 확인합니다.
 - CI는 `.github/workflows/ci.yml`에서 push·PR마다 실행됩니다 — `static`(ubuntu/windows × Python 3.10·3.12, 컴파일 + `test_source.py`)과 `runtime`(windows + PyQt6, 임포트 스모크 + `test_runtime.py`). Windows 콘솔 인코딩은 `PYTHONIOENCODING=utf-8`·`PYTHONUTF8=1`로 고정했습니다. 2026-12-07 최신 커밋 기준 두 잡 모두 초록입니다.
+- 게이트(`.github/workflows/ci.yml` `gates` 잡, ubuntu · Python 3.12) — ① 게이트 자기시험 `python3 scripts/gate_selftest.py`: `tests/test_source.py` 에 결함을 넣어 실제로 멈추는지 4케이스(깨끗한 상태 1 + `APP_VERSION` 드리프트 · `open()` encoding 누락 · 비Windows 차단 뒤집기 3) ② 문서–코드 수치 동기화 `python3 scripts/verify_doc_sync.py --gate`: README·`docs/index.html` 의 `eduzoom.py` **1,356줄** · 버전 **3.1.1** · 선 굵기 **1~40px**를 저장소 실물과 대조합니다.
 
 ## 강의 활용
 

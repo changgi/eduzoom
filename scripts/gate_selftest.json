@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "_note": "게이트 결함 주입 자기시험 스펙 — eduzoom. '결함이 있을 때 빨강 / 없을 때 초록'을 한 쌍으로 둔다. 실행: python3 scripts/gate_selftest.py (scripts/ 기준 ../ 가 저장소 뿌리). 게이트는 tests/test_source.py (PyQt6·Windows 없이 소스를 읽어 검사하는 정적 검사 16항목 — 버전·줄 수 일치, encoding 지정, 맨 except 금지, 원자적 저장, 비Windows 차단, 의존성 선언). 실측(2026-12-20): 16 PASS / 0 FAIL.",
+  "root": "..",
+  "timeout": 120,
+  "cases": [
+    {
+      "id": "clean-source-gate",
+      "why": "망가뜨리지 않은 상태에서 EduZoom 정적 검사 16항목(소스 컴파일 · APP_VERSION·README 버전 일치 · 진입점 가드 · open() encoding 지정 · 맨 except 없음 · Path.home 2곳 · 사진 폴더 QStandardPaths · 캡처 헬퍼 · 원자적 설정 저장 · 비Windows 차단 · 의존성 PyQt6 뿐 · 문서 줄 수 일치 · README 안내)이 초록인가",
+      "mutations": [],
+      "gate": "{py} tests/test_source.py",
+      "expect": {
+        "exit": "zero"
+      }
+    },
+    {
+      "id": "app-version-drift",
+      "why": "APP_VERSION 을 3.1.0 으로 내리면(README 버전 표기와 어긋나는 드리프트) 시험이 0이 아닌 코드로 멈추는가",
+      "mutations": [
+        {
+          "file": "eduzoom.py",
+          "find": "APP_NAME=\"EduZoom\"; APP_VERSION=\"3.1.1\"; APP_AUTHOR=\"chgsong\"",
+          "replace": "APP_NAME=\"EduZoom\"; APP_VERSION=\"3.1.0\"; APP_AUTHOR=\"chgsong\""
+        }
+      ],
+      "gate": "{py} tests/test_source.py",
+      "expect": {
+        "exit": "nonzero"
+      }
+    },
+    {
+      "id": "open-encoding-removed",
+      "why": "설정 파일 open() 에서 encoding=\"utf-8\" 을 빼면(Windows cp949 기본 인코딩으로 한글 설정이 깨지는 회귀 · CWE-838) 시험이 0이 아닌 코드로 멈추는가",
+      "mutations": [
+        {
+          "file": "eduzoom.py",
+          "find": "with open(tmp,'w',encoding=\"utf-8\") as f:",
+          "replace": "with open(tmp,'w') as f:"
+        }
+      ],
+      "gate": "{py} tests/test_source.py",
+      "expect": {
+        "exit": "nonzero"
+      }
+    },
+    {
+      "id": "non-windows-guard-removed",
+      "why": "비Windows 실행 차단 가드를 뒤집으면(Windows 전용 ctypes 코드로 Linux·macOS 에서 조용히 죽는 회귀) 시험이 0이 아닌 코드로 멈추는가",
+      "mutations": [
+        {
+          "file": "eduzoom.py",
+          "find": "if sys.platform != \"win32\":",
+          "replace": "if sys.platform == \"win32\":"
+        }
+      ],
+      "gate": "{py} tests/test_source.py",
+      "expect": {
+        "exit": "nonzero"
+      }
+    }
+  ]
+}
